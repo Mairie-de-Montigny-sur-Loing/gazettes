@@ -3,35 +3,215 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gazette municipale</title>
+  <title>Gazette municipale — Montigny-sur-Loing</title>
   <style>
+    :root {
+      --couleur-mairie: #16373C;
+      --couleur-accent: #93C6A5;
+      --fond: #f3f4f6;
+      --texte: #111827;
+    }
     * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; background: #f3f4f6; }
-    body { display: flex; flex-direction: column; }
-    header {
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-      padding: 10px 14px; background: #ffffff; border-bottom: 1px solid #d1d5db;
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--fond);
+      color: var(--texte);
+    }
+    .bandeau {
+      background: var(--couleur-mairie);
+      color: #ffffff;
+      border-bottom: 4px solid var(--couleur-accent);
+      padding: 18px 20px;
+    }
+    .bandeau-interne {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+    .bandeau img.logo {
+      height: 64px;
+      width: auto;
+      border-radius: 6px;
+      background: #ffffff;
+      padding: 4px;
+    }
+    .bandeau h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      line-height: 1.2;
+    }
+    .bandeau p {
+      margin: 4px 0 0;
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+    .barre-outils {
+      max-width: 1320px;
+      margin: 14px auto 0;
+      padding: 10px 14px;
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
     }
     select, a.dl {
-      font-size: 15px; padding: 6px 10px; border: 1px solid #9ca3af;
-      border-radius: 6px; background: #fff; color: #111827; text-decoration: none;
+      font-size: 15px;
+      padding: 7px 12px;
+      border: 1px solid #9ca3af;
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--texte);
+      text-decoration: none;
     }
-    #lecteur { flex: 1; min-height: 0; position: relative; }
-    .info { padding: 18px; max-width: 680px; line-height: 1.5; color: #111827; }
+    a.dl {
+      background: var(--couleur-mairie);
+      color: #ffffff;
+      border-color: var(--couleur-mairie);
+    }
+    .conteneur {
+      max-width: 1320px;
+      margin: 12px auto 20px;
+      padding: 0 10px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .colonne-archives {
+      width: 195px;
+      flex-shrink: 0;
+      max-height: 78vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .colonne-archives h2 {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--couleur-mairie);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .carte {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      padding: 8px;
+      border: 2px solid #e5e7eb;
+      border-radius: 6px;
+      background: #f9fafb;
+      color: var(--texte);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+    }
+    .carte:hover {
+      border-color: var(--couleur-accent);
+    }
+    .carte.active {
+      border-color: var(--couleur-mairie);
+      background: #eef2f7;
+    }
+    .apercu {
+      width: 100%;
+      aspect-ratio: 210 / 297;
+      background: #e5e7eb;
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: #4b5563;
+    }
+    .apercu canvas, .apercu img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .zone-lecteur {
+      flex: 1;
+      min-width: 0;
+    }
+    #lecteur {
+      height: 78vh;
+      min-height: 520px;
+      background: #e5e7eb;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    footer {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #4b5563;
+      padding: 0 16px 20px;
+    }
+    .info { padding: 18px; max-width: 680px; line-height: 1.5; color: var(--texte); }
+    @media (max-width: 780px) {
+      .conteneur { flex-direction: column; }
+      .colonne-archives {
+        width: 100%;
+        max-height: none;
+        flex-direction: row;
+        overflow-x: auto;
+        align-items: stretch;
+      }
+      .colonne-archives h2 { display: none; }
+      .carte { width: 120px; flex-shrink: 0; }
+      .zone-lecteur { width: 100%; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <label for="numero"><strong>Gazette :</strong></label>
+  <header class="bandeau">
+    <div class="bandeau-interne">
+      <img class="logo" src="./logo_long_RVB.png" alt="Logo de la commune" onerror="this.style.display='none'">
+      <div>
+        <h1>La Gazette Montignonne</h1>
+        <p>Bulletin municipal de Montigny-sur-Loing — bimestriel — consultation en ligne et archives</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="barre-outils" aria-label="Choix du numéro">
+    <label for="numero"><strong>Numéro :</strong></label>
     <select id="numero"></select>
     <a id="telecharger" class="dl" download>Télécharger le PDF</a>
-  </header>
-  <main id="lecteur"></main>
+  </nav>
+
+  <div class="conteneur">
+    <aside class="colonne-archives" id="archives" aria-label="Toutes les éditions">
+      <h2>Éditions</h2>
+    </aside>
+    <main class="zone-lecteur">
+      <div id="lecteur"></div>
+    </main>
+  </div>
+
+  <footer>
+    Mairie de Montigny-sur-Loing — Place de la Mairie, 77690 Montigny-sur-Loing
+  </footer>
 
   <script>
     const GAZETTES = [
-      { id: "2027-01", titre: "Janvier 2027", fichier: "./2027-01-gazette02.pdf" },
-      { id: "2026-06", titre: "Juin 2026", fichier: "./2026-06-gazette.pdf" }
+      { id: "2027-01", titre: "Janvier 2027", fichier: "./2027-01-gazette02.pdf" }
     ];
 
     const BASE = [
@@ -61,10 +241,74 @@
     const select = document.getElementById("numero");
     const dl = document.getElementById("telecharger");
     const lecteur = document.getElementById("lecteur");
+    const archives = document.getElementById("archives");
+    const cartes = new Map();
 
     GAZETTES.forEach((g) => {
       select.add(new Option(g.titre, g.id));
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "carte";
+
+      const apercu = document.createElement("div");
+      apercu.className = "apercu";
+      apercu.textContent = "Aperçu…";
+
+      const label = document.createElement("span");
+      label.textContent = g.titre;
+
+      btn.appendChild(apercu);
+      btn.appendChild(label);
+      btn.addEventListener("click", () => afficher(g.id));
+      archives.appendChild(btn);
+      cartes.set(g.id, { btn, apercu, g });
     });
+
+    async function genererMiniatures() {
+      const lib = window.pdfjsLib || window.PDFJS;
+      if (!lib) return;
+      if (lib.GlobalWorkerOptions) {
+        lib.GlobalWorkerOptions.workerSrc = BASE + "/js/libs/pdf.worker.min.js";
+      } else {
+        lib.workerSrc = BASE + "/js/libs/pdf.worker.min.js";
+      }
+
+      for (const { apercu, g } of cartes.values()) {
+        if (g.couverture) {
+          const img = document.createElement("img");
+          img.src = g.couverture;
+          img.alt = "Couverture " + g.titre;
+          apercu.textContent = "";
+          apercu.appendChild(img);
+          continue;
+        }
+        try {
+          const tache = lib.getDocument({
+            url: g.fichier,
+            cMapUrl: BASE + "/js/libs/cmaps/",
+            cMapPacked: true
+          });
+          const pdf = tache.promise ? await tache.promise : await tache;
+          const page = await pdf.getPage(1);
+          const baseVp = page.getViewport({ scale: 1 });
+          const echelle = 260 / baseVp.width;
+          const vp = page.getViewport({ scale: echelle });
+
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(vp.width);
+          canvas.height = Math.round(vp.height);
+          const ctx = canvas.getContext("2d");
+          const rendu = page.render({ canvasContext: ctx, viewport: vp });
+          await (rendu.promise || rendu);
+
+          apercu.textContent = "";
+          apercu.appendChild(canvas);
+        } catch (e) {
+          apercu.textContent = g.titre;
+        }
+      }
+    }
 
     async function afficher(id) {
       const item = GAZETTES.find((g) => g.id === id) || GAZETTES[0];
@@ -72,18 +316,21 @@
       dl.href = item.fichier;
       history.replaceState(null, "", "#" + item.id);
 
+      for (const [cle, { btn }] of cartes.entries()) {
+        btn.classList.toggle("active", cle === item.id);
+      }
+
       try {
         const test = await fetch(item.fichier, { method: "HEAD" });
         if (!test.ok) {
           lecteur.innerHTML =
             "<div class='info'><strong>PDF introuvable (code " + test.status + ") :</strong> <code>" +
-            item.fichier +
-            "</code><br>Vérifie que le fichier est bien dans le sous-dossier <code>gazette/</code> avec exactement ce nom (majuscules et minuscules comprises).</div>";
+            item.fichier + "</code></div>";
           return;
         }
       } catch (e) {
         lecteur.innerHTML =
-          "<div class='info'>Impossible de lire le PDF depuis cette adresse. Ouvre bien la page publiée sur GitHub Pages (et non le fichier en local sur l'ordinateur).</div>";
+          "<div class='info'>Impossible de lire le PDF depuis cette adresse.</div>";
         return;
       }
 
@@ -107,17 +354,3 @@
           DFLIP.defaults.pdfjsWorkerSrc = BASE + "/js/libs/pdf.worker.min.js";
           DFLIP.defaults.threejsSrc = BASE + "/js/libs/three.min.js";
           DFLIP.defaults.mockupjsSrc = BASE + "/js/libs/mockup.min.js";
-          DFLIP.defaults.soundFile = BASE + "/sound/turn2.mp3";
-          DFLIP.defaults.imagesLocation = BASE + "/images";
-          DFLIP.defaults.imageResourcesPath = BASE + "/images/pdfjs/";
-          DFLIP.defaults.cMapUrl = BASE + "/js/libs/cmaps/";
-        }
-        select.addEventListener("change", () => afficher(select.value));
-        afficher(location.hash.slice(1));
-      })
-      .catch((err) => {
-        lecteur.innerHTML = "<div class='info'>Erreur de chargement : " + err.message + "</div>";
-      });
-  </script>
-</body>
-</html>
