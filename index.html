@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gazettes Montignonnes</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dearhive/dearflip-jquery-flipbook@1.7.3/dflip/css/dflip.min.css">
+  <link rel="stylesheet" href="https://jsdelivr.net">
   <link rel="stylesheet" href="https://jsdelivr.net">
   <style>
     * { box-sizing: border-box; }
@@ -23,7 +23,7 @@
 </head>
 <body>
   <header>
-    <label for="numero"><strong>Gazette :</strong></label>
+    <label for="numero"><strong>Gazette Montignonne :</strong></label>
     <select id="numero"></select>
     <a id="telecharger" class="dl" download>Télécharger le PDF</a>
   </header>
@@ -32,8 +32,7 @@
   <script src="https://jsdelivr.net"></script>
   <script src="https://jsdelivr.net"></script>
   <script>
-    const gazettes = [
-      { id: "2026-12", titre: "Décembre 2026", fichier: "./gazettes/2026-12-gazette01.pdf" },
+    const GAZETTES = [
       { id: "2027-01", titre: "Janvier 2027", fichier: "./gazettes/2027-01-gazette02.pdf" }
     ];
 
