@@ -16,7 +16,8 @@
       font-size: 15px; padding: 6px 10px; border: 1px solid #9ca3af;
       border-radius: 6px; background: #fff; color: #111827; text-decoration: none;
     }
-    #lecteur { flex: 1; min-height: 0; }
+    #lecteur { flex: 1; min-height: 0; position: relative; }
+    .info { padding: 18px; max-width: 680px; line-height: 1.5; color: #111827; }
   </style>
 </head>
 <body>
@@ -38,6 +39,8 @@
       "npm", "@dearhive", "dearflip-jquery-flipbook@1.7.3", "dflip"
     ].join("/");
 
+    window.dFlipLocation = BASE + "/";
+
     function chargerCSS(chemin) {
       const link = document.createElement("link");
       link.rel = "stylesheet";
@@ -50,7 +53,7 @@
         const s = document.createElement("script");
         s.src = BASE + chemin;
         s.onload = resolve;
-        s.onerror = reject;
+        s.onerror = () => reject(new Error("Script introuvable : " + chemin));
         document.body.appendChild(s);
       });
     }
@@ -63,13 +66,33 @@
       select.add(new Option(g.titre, g.id));
     });
 
-    function afficher(id) {
+    async function afficher(id) {
       const item = GAZETTES.find((g) => g.id === id) || GAZETTES[0];
       select.value = item.id;
       dl.href = item.fichier;
-      lecteur.innerHTML = "";
-      jQuery(lecteur).flipBook(item.fichier, { height: "100%", webgl: true });
       history.replaceState(null, "", "#" + item.id);
+
+      try {
+        const test = await fetch(item.fichier, { method: "HEAD" });
+        if (!test.ok) {
+          lecteur.innerHTML =
+            "<div class='info'><strong>PDF introuvable (code " + test.status + ") :</strong> <code>" +
+            item.fichier +
+            "</code><br>Vérifie que le fichier est bien dans le sous-dossier <code>gazette/</code> avec exactement ce nom (majuscules et minuscules comprises).</div>";
+          return;
+        }
+      } catch (e) {
+        lecteur.innerHTML =
+          "<div class='info'>Impossible de lire le PDF depuis cette adresse. Ouvre bien la page publiée sur GitHub Pages (et non le fichier en local sur l'ordinateur).</div>";
+        return;
+      }
+
+      lecteur.innerHTML = "";
+      jQuery(lecteur).flipBook(item.fichier, {
+        height: "100%",
+        webgl: false,
+        hard: "cover"
+      });
     }
 
     chargerCSS("/css/dflip.min.css");
@@ -78,11 +101,22 @@
     chargerJS("/js/libs/jquery.min.js")
       .then(() => chargerJS("/js/dflip.min.js"))
       .then(() => {
+        if (window.DFLIP && DFLIP.defaults) {
+          DFLIP.defaults.pdfjsSrc = BASE + "/js/libs/pdf.min.js";
+          DFLIP.defaults.pdfjsCompatibilitySrc = BASE + "/js/libs/compatibility.js";
+          DFLIP.defaults.pdfjsWorkerSrc = BASE + "/js/libs/pdf.worker.min.js";
+          DFLIP.defaults.threejsSrc = BASE + "/js/libs/three.min.js";
+          DFLIP.defaults.mockupjsSrc = BASE + "/js/libs/mockup.min.js";
+          DFLIP.defaults.soundFile = BASE + "/sound/turn2.mp3";
+          DFLIP.defaults.imagesLocation = BASE + "/images";
+          DFLIP.defaults.imageResourcesPath = BASE + "/images/pdfjs/";
+          DFLIP.defaults.cMapUrl = BASE + "/js/libs/cmaps/";
+        }
         select.addEventListener("change", () => afficher(select.value));
         afficher(location.hash.slice(1));
       })
-      .catch(() => {
-        lecteur.innerHTML = "<p style='padding:16px'>Le lecteur ne s'est pas chargé. Utilise le bouton Télécharger le PDF ci-dessus.</p>";
+      .catch((err) => {
+        lecteur.innerHTML = "<div class='info'>Erreur de chargement : " + err.message + "</div>";
       });
   </script>
 </body>
