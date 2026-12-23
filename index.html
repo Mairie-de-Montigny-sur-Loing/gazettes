@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gazettes Montignonnes</title>
+  <title>La Gazette Montignonne </title>
   <link rel="stylesheet" href="https://jsdelivr.net">
   <link rel="stylesheet" href="https://jsdelivr.net">
   <style>
@@ -23,7 +23,7 @@
 </head>
 <body>
   <header>
-    <label for="numero"><strong>Gazette Montignonne :</strong></label>
+    <label for="numero"><strong>Gazette :</strong></label>
     <select id="numero"></select>
     <a id="telecharger" class="dl" download>Télécharger le PDF</a>
   </header>
@@ -33,19 +33,20 @@
   <script src="https://jsdelivr.net"></script>
   <script>
     const GAZETTES = [
-      { id: "2027-01", titre: "Janvier 2027", fichier: "./gazettes/2027-01-gazette02.pdf" }
+      { id: "2026-12", titre: "Décembre 2026", fichier: "./gazette/2026-12-gazette.pdf" },
+      { id: "2027-01", titre: "Janvier 2027", fichier: "./gazette/2027-01-gazette02.pdf" }
     ];
 
     const select = document.getElementById("numero");
     const dl = document.getElementById("telecharger");
     const lecteur = document.getElementById("lecteur");
 
-    GAZETTES.forEach((b) => {
-      select.add(new Option(b.titre, b.id));
+    GAZETTES.forEach((g) => {
+      select.add(new Option(g.titre, g.id));
     });
 
     function afficher(id) {
-      const item = GAZETTES.find((b) => b.id === id) || GAZETTES[0];
+      const item = GAZETTES.find((g) => g.id === id) || GAZETTES[0];
       select.value = item.id;
       dl.href = item.fichier;
       lecteur.innerHTML = "";
