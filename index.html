@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bulletins municipaux</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dearhive/dearflip-jquery-flipbook@1.7.3/dflip/css/dflip.min.css">
+  <link rel="stylesheet" href="https://jsdelivr.net">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; background: #f3f4f6; }
+    body { display: flex; flex-direction: column; }
+    header {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      padding: 10px 14px; background: #ffffff; border-bottom: 1px solid #d1d5db;
+    }
+    select, a.dl {
+      font-size: 15px; padding: 6px 10px; border: 1px solid #9ca3af;
+      border-radius: 6px; background: #fff; color: #111827; text-decoration: none;
+    }
+    #lecteur { flex: 1; min-height: 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <label for="numero"><strong>Bulletin :</strong></label>
+    <select id="numero"></select>
+    <a id="telecharger" class="dl" download>Télécharger le PDF</a>
+  </header>
+  <main id="lecteur"></main>
+
+  <script src="https://jsdelivr.net"></script>
+  <script src="https://jsdelivr.net"></script>
+  <script>
+    const BULLETINS = [
+      { id: "2026-12", titre: "Décembre 2026", fichier: "./bulletins/2026-12-bulletin.pdf" },
+      { id: "2026-06", titre: "Juin 2026", fichier: "./bulletins/2026-06-bulletin.pdf" }
+    ];
+
+    const select = document.getElementById("numero");
+    const dl = document.getElementById("telecharger");
+    const lecteur = document.getElementById("lecteur");
+
+    BULLETINS.forEach((b) => {
+      select.add(new Option(b.titre, b.id));
+    });
+
+    function afficher(id) {
+      const item = BULLETINS.find((b) => b.id === id) || BULLETINS[0];
+      select.value = item.id;
+      dl.href = item.fichier;
+      lecteur.innerHTML = "";
+      jQuery(lecteur).flipBook(item.fichier, { height: "100%", webgl: true });
+      history.replaceState(null, "", "#" + item.id);
+    }
+
+    select.addEventListener("change", () => afficher(select.value));
+    afficher(location.hash.slice(1));
+  </script>
+</body>
+</html>
