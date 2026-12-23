@@ -354,3 +354,18 @@
           DFLIP.defaults.pdfjsWorkerSrc = BASE + "/js/libs/pdf.worker.min.js";
           DFLIP.defaults.threejsSrc = BASE + "/js/libs/three.min.js";
           DFLIP.defaults.mockupjsSrc = BASE + "/js/libs/mockup.min.js";
+          DFLIP.defaults.soundFile = BASE + "/sound/turn2.mp3";
+          DFLIP.defaults.imagesLocation = BASE + "/images";
+          DFLIP.defaults.imageResourcesPath = BASE + "/images/pdfjs/";
+          DFLIP.defaults.cMapUrl = BASE + "/js/libs/cmaps/";
+        }
+        select.addEventListener("change", () => afficher(select.value));
+        afficher(location.hash.slice(1));
+        chargerJS("/js/libs/pdf.min.js").then(genererMiniatures).catch(() => {});
+      })
+      .catch((err) => {
+        lecteur.innerHTML = "<div class='info'>Erreur de chargement : " + err.message + "</div>";
+      });
+  </script>
+</body>
+</html>
