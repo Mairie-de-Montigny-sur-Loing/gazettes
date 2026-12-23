@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gazette municipale — Montigny-sur-Loing</title>
+  <title>Gazette — Montigny-sur-Loing</title>
   <style>
     :root {
       --couleur-mairie: #16373C;
@@ -140,7 +140,7 @@
       font-weight: 400;
       color: #4b5563;
     }
-    .apercu canvas, .apercu img {
+    .apercu img {
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -206,12 +206,17 @@
   </div>
 
   <footer>
-    Mairie de Montigny-sur-Loing — Place de la Mairie, 77690 Montigny-sur-Loing - accueil@montignysurloing.fr
+    Mairie de Montigny-sur-Loing — Place de la Mairie, 77690 Montigny-sur-Loing
   </footer>
 
   <script>
     const GAZETTES = [
-      { id: "2027-01", titre: "Janvier 2027", fichier: "./2027-01-gazette02.pdf" }
+      {
+        id: "2027-01",
+        titre: "Janvier 2027",
+        fichier: "./2027-01-gazette02.pdf",
+        couverture: "./couv-2027-01.jpg"
+      }
     ];
 
     const BASE = [
@@ -253,7 +258,12 @@
 
       const apercu = document.createElement("div");
       apercu.className = "apercu";
-      apercu.textContent = "Aperçu…";
+
+      const img = document.createElement("img");
+      img.src = g.couverture;
+      img.alt = "Couverture " + g.titre;
+      img.onerror = () => { apercu.textContent = g.titre; };
+      apercu.appendChild(img);
 
       const label = document.createElement("span");
       label.textContent = g.titre;
@@ -262,76 +272,17 @@
       btn.appendChild(label);
       btn.addEventListener("click", () => afficher(g.id));
       archives.appendChild(btn);
-      cartes.set(g.id, { btn, apercu, g });
+      cartes.set(g.id, btn);
     });
 
-    async function genererMiniatures() {
-      const lib = window.pdfjsLib || window.PDFJS;
-      if (!lib) return;
-      if (lib.GlobalWorkerOptions) {
-        lib.GlobalWorkerOptions.workerSrc = BASE + "/js/libs/pdf.worker.min.js";
-      } else {
-        lib.workerSrc = BASE + "/js/libs/pdf.worker.min.js";
-      }
-
-      for (const { apercu, g } of cartes.values()) {
-        if (g.couverture) {
-          const img = document.createElement("img");
-          img.src = g.couverture;
-          img.alt = "Couverture " + g.titre;
-          apercu.textContent = "";
-          apercu.appendChild(img);
-          continue;
-        }
-        try {
-          const tache = lib.getDocument({
-            url: g.fichier,
-            cMapUrl: BASE + "/js/libs/cmaps/",
-            cMapPacked: true
-          });
-          const pdf = tache.promise ? await tache.promise : await tache;
-          const page = await pdf.getPage(1);
-          const baseVp = page.getViewport({ scale: 1 });
-          const echelle = 260 / baseVp.width;
-          const vp = page.getViewport({ scale: echelle });
-
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.round(vp.width);
-          canvas.height = Math.round(vp.height);
-          const ctx = canvas.getContext("2d");
-          const rendu = page.render({ canvasContext: ctx, viewport: vp });
-          await (rendu.promise || rendu);
-
-          apercu.textContent = "";
-          apercu.appendChild(canvas);
-        } catch (e) {
-          apercu.textContent = g.titre;
-        }
-      }
-    }
-
-    async function afficher(id) {
+    function afficher(id) {
       const item = GAZETTES.find((g) => g.id === id) || GAZETTES[0];
       select.value = item.id;
       dl.href = item.fichier;
       history.replaceState(null, "", "#" + item.id);
 
-      for (const [cle, { btn }] of cartes.entries()) {
+      for (const [cle, btn] of cartes.entries()) {
         btn.classList.toggle("active", cle === item.id);
-      }
-
-      try {
-        const test = await fetch(item.fichier, { method: "HEAD" });
-        if (!test.ok) {
-          lecteur.innerHTML =
-            "<div class='info'><strong>PDF introuvable (code " + test.status + ") :</strong> <code>" +
-            item.fichier + "</code></div>";
-          return;
-        }
-      } catch (e) {
-        lecteur.innerHTML =
-          "<div class='info'>Impossible de lire le PDF depuis cette adresse.</div>";
-        return;
       }
 
       lecteur.innerHTML = "";
@@ -361,7 +312,6 @@
         }
         select.addEventListener("change", () => afficher(select.value));
         afficher(location.hash.slice(1));
-        chargerJS("/js/libs/pdf.min.js").then(genererMiniatures).catch(() => {});
       })
       .catch((err) => {
         lecteur.innerHTML = "<div class='info'>Erreur de chargement : " + err.message + "</div>";
