@@ -3,9 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>La Gazette Montignonne </title>
-  <link rel="stylesheet" href="https://jsdelivr.net">
-  <link rel="stylesheet" href="https://jsdelivr.net">
+  <title>Gazette municipale</title>
   <style>
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; background: #f3f4f6; }
@@ -29,13 +27,33 @@
   </header>
   <main id="lecteur"></main>
 
-  <script src="https://jsdelivr.net"></script>
-  <script src="https://jsdelivr.net"></script>
   <script>
     const GAZETTES = [
-      { id: "2026-12", titre: "Décembre 2026", fichier: "./gazette/2026-12-gazette.pdf" },
-      { id: "2027-01", titre: "Janvier 2027", fichier: "./gazette/2027-01-gazette02.pdf" }
+      { id: "2027-01", titre: "Janvier 2027", fichier: "./gazette/2027-01-gazette02.pdf" },
+      { id: "2026-06", titre: "Juin 2026", fichier: "./gazette/2026-06-gazette.pdf" }
     ];
+
+    const BASE = [
+      "https:", "", "cdn.jsdelivr.net",
+      "npm", "@dearhive", "dearflip-jquery-flipbook@1.7.3", "dflip"
+    ].join("/");
+
+    function chargerCSS(chemin) {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = BASE + chemin;
+      document.head.appendChild(link);
+    }
+
+    function chargerJS(chemin) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = BASE + chemin;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.body.appendChild(s);
+      });
+    }
 
     const select = document.getElementById("numero");
     const dl = document.getElementById("telecharger");
@@ -54,8 +72,18 @@
       history.replaceState(null, "", "#" + item.id);
     }
 
-    select.addEventListener("change", () => afficher(select.value));
-    afficher(location.hash.slice(1));
+    chargerCSS("/css/dflip.min.css");
+    chargerCSS("/css/themify-icons.min.css");
+
+    chargerJS("/js/libs/jquery.min.js")
+      .then(() => chargerJS("/js/dflip.min.js"))
+      .then(() => {
+        select.addEventListener("change", () => afficher(select.value));
+        afficher(location.hash.slice(1));
+      })
+      .catch(() => {
+        lecteur.innerHTML = "<p style='padding:16px'>Le lecteur ne s'est pas chargé. Utilise le bouton Télécharger le PDF ci-dessus.</p>";
+      });
   </script>
 </body>
 </html>
